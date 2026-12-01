@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d0a">
+<title>My Paisa</title>
+<style>
+:root{--bg:#080d0a;--panel:#111a14;--panel2:#17231a;--green:#42e477;--muted:#9aaba0;--red:#ff6875;--line:#26372b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3fff5;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:520px;margin:auto;padding:18px 16px 90px}.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 20px}.brand{font-weight:850;font-size:22px;letter-spacing:.2px}.brand span{color:var(--green)}.pill{font-size:11px;color:var(--green);border:1px solid #285b39;padding:5px 9px;border-radius:30px}
+.hero{background:linear-gradient(140deg,#183a25,#102017 65%,#101a13);border:1px solid #285438;border-radius:22px;padding:20px;margin-bottom:13px;box-shadow:0 12px 35px #0005}
+.muted{color:var(--muted);font-size:12px}.balance{font-size:36px;font-weight:850;margin:6px 0 18px;letter-spacing:-1px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0b140e99;border:1px solid #ffffff12;padding:12px;border-radius:14px}.stat b{display:block;font-size:19px;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tab{border:1px solid var(--line);background:var(--panel);color:#c9d8cc;padding:11px 5px;border-radius:12px;font-size:12px;font-weight:700}.tab.active{background:#173522;border-color:#328b4d;color:var(--green)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.card h3{font-size:15px;margin:0 0 13px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,select{width:100%;background:#0a110c;border:1px solid #304336;border-radius:11px;padding:13px;color:#fff;font-size:15px;outline:none}input:focus,select:focus{border-color:var(--green)}
+button{cursor:pointer;border:0;border-radius:12px;padding:13px 14px;font-weight:800;font-size:14px}.primary{width:100%;background:var(--green);color:#06200e;margin-top:8px}.secondary{background:#1b2b20;color:#dfffe7;border:1px solid #31523a}.dangerbtn{background:#351a1d;color:#ff9ca4;border:1px solid #693039;padding:7px 9px;font-size:11px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.entry{padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entryname{font-weight:700;font-size:14px}.entrymeta{font-size:11px;color:var(--muted);margin-top:3px}.amount{font-weight:800;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
+.progress{height:9px;background:#26362b;border-radius:30px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:30px}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.foot{position:fixed;bottom:0;left:0;right:0;background:#080d0aee;border-top:1px solid var(--line);padding:10px 16px;text-align:center;color:var(--muted);font-size:10px;backdrop-filter:blur(10px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">MY <span>PAISA</span> 💚</div><div class="pill">OFFLINE • PRIVATE</div></div>
+ <section class="hero">
+  <div class="muted">AVAILABLE BALANCE</div><div class="balance" id="balance">₹0.00</div>
+  <div class="stats">
+   <div class="stat"><div class="muted">TOTAL SAVING</div><b class="green" id="income">₹0</b></div>
+   <div class="stat"><div class="muted">TOTAL EXPENSE</div><b class="red" id="expense">₹0</b></div>
+  </div>
+ </section>
+ <div class="tabs">
+  <button class="tab active" data-tab="home">Overview</button><button class="tab" data-tab="add">Add Entry</button><button class="tab" data-tab="goal">Savings Goal</button>
+ </div>
+ <section id="home">
+  <div class="card"><div class="row"><h3>Recent Transactions</h3><button class="secondary" id="exportBtn" style="padding:7px 10px;font-size:11px">Backup</button></div><div id="history"></div></div>
+  <div class="card"><h3>This Month</h3><div class="row"><span class="muted">Savings added</span><b class="green" id="monthIn">₹0</b></div><div class="row" style="margin-top:9px"><span class="muted">Expenses</span><b class="red" id="monthOut">₹0</b></div><div class="row" style="margin-top:9px"><span class="muted">Net this month</span><b id="monthNet">₹0</b></div></div>
+  <div class="card"><h3>Data & Privacy</h3><p class="small">Tumhari entries isi device ke browser storage mein save hoti hain. Internet ki zaroorat nahi. Browser data clear karne ya app uninstall karne se pehle Backup download kar lena.</p><div class="row"><button class="secondary" id="backupBtn">Download Backup</button><button class="secondary" id="restoreBtn">Restore Backup</button></div><input type="file" id="restoreFile" accept="application/json" class="hidden"></div>
+ </section>
+ <section id="add" class="hidden">
+  <div class="card"><h3>New Transaction</h3><div class="field"><label>Type</label><select id="type"><option value="in">Saving / Paise aaye</option><option value="out">Expense / Kharch</option></select></div><div class="field"><label>Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 200"></div><div class="field"><label>Note (optional)</label><input id="note" maxlength="50" placeholder="Pocket money, food, travel..."></div><div class="field"><label>Date</label><input id="date" type="date"></div><button class="primary" id="save">SAVE TRANSACTION</button><p class="small" id="msg"></p></div>
+ </section>
+ <section id="goal" class="hidden">
+  <div class="card"><h3>My Savings Goal 🎯</h3><div class="field"><label>Goal name</label><input id="goalName" placeholder="e.g. New phone"></div><div class="field"><label>Target amount (₹)</label><input id="goalAmount" type="number" min="1" placeholder="5000"></div><button class="primary" id="saveGoal">SAVE GOAL</button></div>
+  <div class="card"><div class="muted">GOAL PROGRESS</div><h2 id="goalTitle" style="margin:7px 0">No goal set</h2><div class="row"><b class="green" id="goalSaved">₹0</b><span class="muted" id="goalTarget">of ₹0</span></div><div class="progress"><div class="bar" id="goalBar"></div></div><div class="small" id="goalPercent">Set a target to start tracking.</div></div>
+ </section>
+</div>
+<div class="foot">MY PAISA • Your money, your control • Offline tracker</div>
+<script>
+const KEY='mypaisa_v1';
+let data={transactions:[],goal:{name:'',amount:0}};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.transactions))data=saved}catch(e){}
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function totals(){let ins=data.transactions.filter(x=>x.type==='in').reduce((s,x)=>s+x.amount,0),outs=data.transactions.filter(x=>x.type==='out').reduce((s,x)=>s+x.amount,0);return {ins,outs,bal:ins-outs}}
+function render(){
+ const t=totals();$('balance').textContent=money(t.bal);$('income').textContent=money(t.ins);$('expense').textContent=money(t.outs);
+ const now=new Date(), ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const mt=data.transactions.filter(x=>x.date.startsWith(ym)), mi=mt.filter(x=>x.type==='in').reduce((s,x)=>s+x.amount,0),mo=mt.filter(x=>x.type==='out').reduce((s,x)=>s+x.amount,0);
+ $('monthIn').textContent=money(mi);$('monthOut').textContent=money(mo);$('monthNet').textContent=money(mi-mo);
+ const hist=[...data.transactions].sort((a,b)=>b.created-a.created);
+ $('history').innerHTML=hist.length?hist.map(x=>`<div class="entry row"><div><div class="entryname">${esc(x.note|| (x.type==='in'?'Saving':'Expense'))}</div><div class="entrymeta">${x.date} • ${x.type==='in'?'Saving':'Expense'}</div></div><div class="row"><span class="amount ${x.type==='in'?'green':'red'}">${x.type==='in'?'+':'−'}${money(x.amount)}</span><button class="dangerbtn" data-del="${x.id}">Delete</button></div></div>`).join(''):'<div class="empty">Abhi koi transaction nahi hai.<br>Apni pehli entry add karo.</div>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Ye transaction delete karni hai?')){data.transactions=data.transactions.filter(x=>x.id!==b.dataset.del);persist()}});
+ $('goalTitle').textContent=data.goal.name||'No goal set';$('goalTarget').textContent='of '+money(data.goal.amount);
+ const saved=Math.max(0,t.bal),pct=data.goal.amount?Math.min(100,saved/data.goal.amount*100):0;
+ $('goalSaved').textContent=money(saved);$('goalBar').style.width=pct+'%';$('goalPercent').textContent=data.goal.amount?Math.round(pct)+'% complete • '+money(Math.max(0,data.goal.amount-saved))+' remaining':'Set a target to start tracking.';
+ $('goalName').value=data.goal.name;$('goalAmount').value=data.goal.amount||'';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['home','add','goal'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab))});
+$('date').value=new Date().toISOString().slice(0,10);
+$('save').onclick=()=>{let amount=Number($('amount').value),type=$('type').value,date=$('date').value;if(!Number.isFinite(amount)||amount<=0||!date){$('msg').textContent='Valid amount aur date enter karo.';return}if(type==='out'&&amount>totals().bal){$('msg').textContent='Expense available balance se zyada hai. Pehle saving add karo.';return}data.transactions.push({id:Date.now().toString(),type,amount,note:$('note').value.trim(),date,created:Date.now()});$('amount').value='';$('note').value='';$('msg').textContent='Transaction save ho gayi!';persist()};
+$('saveGoal').onclick=()=>{let amount=Number($('goalAmount').value);if(!Number.isFinite(amount)||amount<=0){alert('Valid target amount enter karo.');return}data.goal={name:$('goalName').value.trim()||'My Goal',amount};persist();alert('Goal saved!')};
+function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function backup(){download('my-paisa-backup.json',JSON.stringify(data,null,2),'application/json')}
+$('backupBtn').onclick=backup;$('exportBtn').onclick=backup;
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.transactions)||!d.goal)throw Error();data=d;persist();alert('Backup restored!')}catch(err){alert('Backup file valid nahi hai.')}e.target.value=''};
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
